@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symbol Pocket — 나만의 커스텀 기호 보관함</title>
+  <link id="appManifestLink" rel="manifest" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'sans-serif'],
+          },
+          colors: {
+            accent: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              300: '#C4B5FD',
+              400: '#A78BFA',
+              500: '#7C69EF',
+              600: '#6D5DF6',
+              700: '#5B46E8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts (Inter & Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 스크롤바 커스터마이징 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .thin-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .thin-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    .thin-scrollbar::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(148, 163, 184, 0.55);
+    }
+    .dark .thin-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(100, 116, 139, 0.45);
+    }
+
+    /* 카드 복사 완료 피드백 애니메이션 */
+    @keyframes copyPulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .animate-copy {
+      animation: copyPulse 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-copied-state {
+      border-color: #6D5DF6 !important;
+      background-color: rgba(109, 93, 246, 0.08) !important;
+      box-shadow: 0 0 0 3px rgba(109, 93, 246, 0.16) !important;
+    }
+    .dark .card-copied-state {
+      border-color: #8B7CFF !important;
+      background-color: rgba(139, 124, 255, 0.16) !important;
+      box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.2) !important;
+    }
+
+    /* Minimal Desktop Utility 권장 크기 (420px x 640px) */
+    .pocket-shell {
+      width: 100%;
+      max-width: 420px;
+      height: 100dvh;
+      max-height: 640px;
+      box-shadow:
+        0 22px 50px -12px rgba(15, 23, 42, 0.12),
+        0 4px 16px -4px rgba(15, 23, 42, 0.06);
+    }
+    .dark .pocket-shell {
+      box-shadow:
+        0 24px 56px -12px rgba(0, 0, 0, 0.55),
+        0 4px 18px -4px rgba(0, 0, 0, 0.35);
+    }
+    @media (max-width: 450px) {
+      .pocket-shell {
+        max-width: 100%;
+        max-height: 100dvh;
+        border-radius: 0 !important;
+        border: none !important;
+      }
+    }
+
+    /* 키보드 단축키 배지 스타일 */
+    .kbd-badge {
+      font-family: 'Inter', monospace;
+      font-size: 10px;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body class="bg-[#F1F3F7] dark:bg-[#0B0E14] text-slate-800 dark:text-slate-100 min-h-screen flex items-center justify-center p-0 sm:p-4 transition-colors duration-200 select-none antialiased">
+
+  <!-- 메인 앱 컨테이너 (Minimal Desktop Utility: 420px x 640px) -->
+  <div id="appContainer" class="pocket-shell bg-white dark:bg-[#131720] sm:rounded-[22px] border border-slate-200/90 dark:border-[#232938] flex flex-col overflow-hidden relative">
+
+    <!-- 1. 상단 헤더 영역 -->
+    <header class="px-4 py-3.5 border-b border-slate-100 dark:border-[#1F2533] flex items-center justify-between bg-white dark:bg-[#131720] shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- 세련된 심플 기호 로고 -->
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-accent-600 to-violet-500 text-white flex items-center justify-center shadow-sm shadow-accent-600/25 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7h14" />
+            <path d="M9 7v10a2 2 0 0 1-2 2" />
+            <path d="M15 7v8a2 2 0 0 0 2 2h1" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-none truncate">
+              Symbol Pocket
+            </h1>
+          </div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-400 mt-1 leading-none truncate">
+            개인용 기호 유틸리티
+          </p>
+        </div>
+      </div>
+
+      <!-- 우측 유틸리티 버튼 그룹 -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 바탕화면 미니 창 버튼 -->
+        <button id="miniWindowBtn" type="button" title="바탕화면 미니 포켓 창 열기"
+          class="h-8 px-2.5 rounded-xl text-xs font-medium bg-slate-100/90 hover:bg-slate-200/80 dark:bg-[#1A202C] dark:hover:bg-[#232B3B] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[#283042] transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.15" />
+          </svg>
+          <span>미니창</span>
+        </button>
+
+        <!-- 다크 모드 전환 버튼 -->
+        <button id="themeToggleBtn" type="button" title="다크 모드 전환" aria-label="다크 모드 전환"
+          class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 bg-slate-100/90 hover:bg-slate-200/80 dark:bg-[#1A202C] dark:hover:bg-[#232B3B] dark:text-slate-300 border border-slate-200/60 dark:border-[#283042] transition">
+          <span id="themeIcon" class="flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- 설정 버튼 -->
+        <button id="openSettingsBtn" type="button" title="카테고리 및 데이터 관리" aria-label="설정"
+          class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 bg-slate-100/90 hover:bg-slate-200/80 dark:bg-[#1A202C] dark:hover:bg-[#232B3B] dark:text-slate-300 border border-slate-200/60 dark:border-[#283042] transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+
+        <!-- 주요 액션: 새 기호 등록 버튼 -->
+        <button id="openAddModalBtn" type="button" title="새 기호 등록"
+          class="h-8 px-3 rounded-xl text-xs font-semibold bg-accent-600 hover:bg-accent-700 active:scale-[0.98] text-white shadow-sm shadow-accent-600/25 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span>등록</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. 검색창 영역 -->
+    <section class="px-4 pt-3.5 pb-2 shrink-0">
+      <div class="relative flex items-center group">
+        <span class="absolute left-3.5 text-slate-400 dark:text-slate-400 group-focus-within:text-accent-600 dark:group-focus-within:text-accent-400 transition-colors pointer-events-none">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
+        <input id="searchInput" type="text" autocomplete="off"
+          placeholder="기호 이름, 키워드(pi, 섭씨), 실제 기호 검색"
+          class="w-full h-10 pl-10 pr-16 text-[13px] rounded-xl bg-[#F6F7FA] dark:bg-[#1A202C] border border-slate-200/80 dark:border-[#262E40] focus:border-accent-500 dark:focus:border-accent-400 focus:bg-white dark:focus:bg-[#1E2534] focus:ring-4 focus:ring-accent-500/10 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition" />
+
+        <!-- 단축키 배지 (검색어 비어있을 때 표시) -->
+        <kbd id="searchShortcutHint" class="kbd-badge pointer-events-none absolute right-3 bg-white dark:bg-[#252D3D] text-slate-400 dark:text-slate-400 border border-slate-200/90 dark:border-[#323C52] shadow-2xs">
+          Ctrl K
+        </kbd>
+
+        <!-- 검색어 지우기 버튼 -->
+        <button id="clearSearchBtn" type="button" title="검색어 지우기 (ESC)" aria-label="검색어 지우기"
+          class="hidden absolute right-2.5 w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-[#2A3346] flex items-center justify-center transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 카테고리 필터 칩 영역 -->
+    <nav class="px-4 pb-2.5 border-b border-slate-100 dark:border-[#1F2533] shrink-0">
+      <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- JS로 필터 칩 동적 렌더링 -->
+      </div>
+    </nav>
+
+    <!-- 4. 상태 요약 및 정렬 바 -->
+    <div class="px-4 py-2 bg-[#FAFBFD] dark:bg-[#161B26] border-b border-slate-100 dark:border-[#1F2533] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="symbolCountText" class="font-medium text-slate-500 dark:text-slate-400 truncate">표시 0개 / 전체 0개</span>
+        <span id="filterBadge" class="hidden px-2 py-0.5 rounded-full bg-accent-50 dark:bg-accent-500/15 text-accent-600 dark:text-accent-300 border border-accent-200/70 dark:border-accent-400/20 text-[11px] font-semibold shrink-0"></span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 16 4 4 4-4" />
+          <path d="M7 20V4" />
+          <path d="m21 8-4-4-4 4" />
+          <path d="M17 4v16" />
+        </svg>
+        <label for="sortSelect" class="sr-only">정렬 방식</label>
+        <select id="sortSelect"
+          class="bg-transparent text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none cursor-pointer">
+          <option value="recent" class="bg-white dark:bg-[#1A202C]">최근 등록순</option>
+          <option value="name" class="bg-white dark:bg-[#1A202C]">기호 이름순</option>
+          <option value="copied" class="bg-white dark:bg-[#1A202C]">최근 복사순</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 5. 기호 카드 표시 영역 (핵심 영역) -->
+    <main id="symbolScrollArea" class="flex-1 overflow-y-auto thin-scrollbar p-4 bg-white dark:bg-[#131720]">
+      <div id="symbolGrid" class="grid grid-cols-3 gap-2.5">
+        <!-- JS로 기호 카드 렌더링 -->
+      </div>
+
+      <!-- 검색 결과 없음 안내 -->
+      <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-14 px-5">
+        <div class="w-12 h-12 rounded-2xl bg-accent-50 dark:bg-accent-500/10 text-accent-600 dark:text-accent-400 flex items-center justify-center mb-3.5 border border-accent-100 dark:border-accent-500/20">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </div>
+        <p id="emptyTitle" class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+          일치하는 기호가 없습니다
+        </p>
+        <p id="emptyDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed max-w-[260px]">
+          다른 키워드로 검색하거나 나만의 커스텀 기호를 새로 등록해 보세요.
+        </p>
+        <button id="emptyAddBtn" type="button"
+          class="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-sm shadow-accent-600/20 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span>새 기호 등록하기</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 6. 하단 간결한 안내 영역 -->
+    <footer class="px-4 py-2.5 border-t border-slate-100 dark:border-[#1F2533] bg-[#FAFBFD] dark:bg-[#161B26] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <svg class="w-3.5 h-3.5 text-accent-600 dark:text-accent-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span>기호를 클릭하면 자동으로 복사됩니다.</span>
+      </div>
+      <div class="flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+        <kbd class="kbd-badge bg-white dark:bg-[#1E2534] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#2A3346]">Ctrl+K</kbd>
+        <span>검색</span>
+      </div>
+    </footer>
+
+    <!-- 복사 완료 토스트 알림 -->
+    <div id="toastBanner"
+      class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 fixed sm:absolute bottom-12 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-full bg-slate-900 dark:bg-accent-600 text-white text-xs font-semibold shadow-lg flex items-center gap-1.5 whitespace-nowrap border border-white/10">
+      <svg class="w-3.5 h-3.5 text-emerald-400 dark:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span id="toastText">복사 완료!</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 1: 새 기호 등록 / 기존 기호 수정 모달 (실시간 미리보기 포함) -->
+    <!-- ===================================================================== -->
+    <div id="symbolModal" class="hidden absolute inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-3.5">
+      <div class="w-full max-w-[380px] bg-white dark:bg-[#161B26] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#262F42] overflow-hidden flex flex-col max-h-[94%]">
+        <div class="px-4 py-3.5 border-b border-slate-100 dark:border-[#212838] flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent-600"></span>
+            <h2 id="symbolModalTitle" class="text-sm font-bold text-slate-900 dark:text-white">새 기호 등록</h2>
+          </div>
+          <button id="closeSymbolModalBtn" type="button" aria-label="닫기"
+            class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#232B3B] flex items-center justify-center transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="symbolForm" class="p-4 space-y-3.5 overflow-y-auto thin-scrollbar text-xs">
+          <input type="hidden" id="editSymbolId" />
+
+          <!-- 실시간 기호 카드 미리보기 영역 -->
+          <div class="p-3 rounded-2xl bg-[#F7F8FC] dark:bg-[#1C2230] border border-slate-200/80 dark:border-[#283145] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-accent-600 dark:text-accent-400 mb-0.5">
+                미리보기
+              </span>
+              <p id="previewNameDisplay" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                기호 이름이 표시됩니다
+              </p>
+              <p id="previewCatDisplay" class="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5 truncate">
+                카테고리
+              </p>
+            </div>
+            <div class="w-24 h-16 rounded-xl bg-white dark:bg-[#131720] border border-slate-200/90 dark:border-[#2A3348] flex items-center justify-center px-2 shadow-2xs shrink-0">
+              <span id="previewCharDisplay" class="text-2xl font-bold text-slate-900 dark:text-white truncate">π</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="inputChar" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              실제 기호 또는 문자열 <span class="text-rose-500">*</span>
+            </label>
+            <input id="inputChar" type="text" required placeholder="예: π, CO₂, ㎥, →, 이모지, 자주 쓰는 문구"
+              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-base font-semibold text-slate-900 dark:text-white focus:border-accent-500 focus:bg-white dark:focus:bg-[#222A3B] focus:ring-4 focus:ring-accent-500/10 outline-none select-text transition" />
+          </div>
+
+          <div>
+            <label for="inputName" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              기호 이름 <span class="text-rose-500">*</span>
+            </label>
+            <input id="inputName" type="text" required placeholder="예: 파이, 이산화탄소, 세제곱미터"
+              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-[13px] text-slate-800 dark:text-slate-100 focus:border-accent-500 focus:bg-white dark:focus:bg-[#222A3B] focus:ring-4 focus:ring-accent-500/10 outline-none select-text transition" />
+          </div>
+
+          <div>
+            <label for="inputKeywords" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+              검색 키워드 <span class="text-[11px] font-normal text-slate-400">(쉼표로 여러 개 구분)</span>
+            </label>
+            <input id="inputKeywords" type="text" placeholder="예: 파이, pi, 원주율"
+              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-[13px] text-slate-800 dark:text-slate-100 focus:border-accent-500 focus:bg-white dark:focus:bg-[#222A3B] focus:ring-4 focus:ring-accent-500/10 outline-none select-text transition" />
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label for="inputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                카테고리
+              </label>
+              <select id="inputCategory"
+                class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-[13px] text-slate-800 dark:text-slate-100 focus:border-accent-500 outline-none transition">
+                <!-- JS로 카테고리 옵션 채움 -->
+              </select>
+            </div>
+
+            <div>
+              <label for="inputDesc" class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                간단한 설명 <span class="text-[11px] font-normal text-slate-400">(선택)</span>
+              </label>
+              <input id="inputDesc" type="text" placeholder="예: 원의 둘레와 지름의 비율"
+                class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-[13px] text-slate-800 dark:text-slate-100 focus:border-accent-500 focus:bg-white dark:focus:bg-[#222A3B] focus:ring-4 focus:ring-accent-500/10 outline-none select-text transition" />
+            </div>
+          </div>
+
+          <div class="pt-2.5 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-[#212838]">
+            <button id="cancelSymbolModalBtn" type="button"
+              class="h-9 px-4 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#232B3B] dark:hover:bg-[#2C364A] text-slate-600 dark:text-slate-300 transition">
+              취소
+            </button>
+            <button type="submit"
+              class="h-9 px-5 rounded-xl text-xs font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-sm shadow-accent-600/25 transition">
+              저장하기
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 2: 설정 (카테고리 관리, JSON 백업/복원, 클립보드 테스트) -->
+    <!-- ===================================================================== -->
+    <div id="settingsModal" class="hidden absolute inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-3.5">
+      <div class="w-full max-w-[385px] bg-white dark:bg-[#161B26] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#262F42] overflow-hidden flex flex-col max-h-[94%]">
+        <div class="px-4 py-3.5 border-b border-slate-100 dark:border-[#212838] flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-accent-600"></span>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">설정 및 데이터 관리</h2>
+          </div>
+          <button id="closeSettingsModalBtn" type="button" aria-label="닫기"
+            class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#232B3B] flex items-center justify-center transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-4 space-y-4 overflow-y-auto thin-scrollbar text-xs">
+          <!-- 사용자 정의 카테고리 관리 -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-2">카테고리 관리</h3>
+            <div class="flex gap-2 mb-2.5">
+              <input id="newCategoryInput" type="text" placeholder="새 카테고리 이름 입력"
+                class="flex-1 h-9 px-3 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-xs text-slate-800 dark:text-slate-100 focus:border-accent-500 outline-none select-text transition" />
+              <button id="addCategoryBtn" type="button"
+                class="h-9 px-3.5 rounded-xl text-xs font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-sm shadow-accent-600/20 transition shrink-0">
+                추가
+              </button>
+            </div>
+            <ul id="categoryManageList" class="space-y-1.5 max-h-36 overflow-y-auto thin-scrollbar pr-0.5">
+              <!-- JS로 카테고리 목록 렌더링 -->
+            </ul>
+          </div>
+
+          <hr class="border-slate-100 dark:border-[#212838]" />
+
+          <!-- 로컬 JSON 백업 및 복원 -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1">로컬 데이터 백업 및 복원 (JSON)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5 leading-relaxed">
+              모든 데이터는 현재 브라우저의 Local Storage에만 안전하게 저장됩니다.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="exportJsonBtn" type="button"
+                class="h-9 px-3 rounded-xl font-semibold bg-[#F6F7FA] hover:bg-slate-200/70 dark:bg-[#1E2534] dark:hover:bg-[#262F42] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#2C354A] transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-accent-600 dark:text-accent-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>JSON 내보내기</span>
+              </button>
+              <label for="importJsonInput"
+                class="h-9 px-3 rounded-xl font-semibold bg-[#F6F7FA] hover:bg-slate-200/70 dark:bg-[#1E2534] dark:hover:bg-[#262F42] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-[#2C354A] transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-accent-600 dark:text-accent-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>JSON 가져오기</span>
+              </label>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <hr class="border-slate-100 dark:border-[#212838]" />
+
+          <!-- 별도 클립보드 붙여넣기 테스트 영역 -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1.5">클립보드 붙여넣기 테스트</h3>
+            <div class="flex items-center gap-1.5">
+              <input id="quickTestInput" type="text"
+                placeholder="복사한 기호를 여기에 Ctrl+V로 테스트"
+                class="flex-1 h-9 px-3 text-xs rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:border-accent-500 outline-none select-text transition" />
+              <button id="clearTestBtn" type="button"
+                class="h-9 px-3 text-xs font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#232B3B] dark:hover:bg-[#2C364A] text-slate-600 dark:text-slate-300 transition shrink-0">
+                비우기
+              </button>
+            </div>
+          </div>
+
+          <!-- 바탕화면 독립 실행 안내 -->
+          <div class="p-3 rounded-xl bg-accent-50/80 dark:bg-accent-500/10 border border-accent-200/70 dark:border-accent-400/20">
+            <p class="font-semibold text-accent-700 dark:text-accent-300 mb-1">바탕화면 미니 포켓 활용 팁</p>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              상단 헤더의 <strong>[미니창]</strong> 버튼을 누르면 한글·엑셀 작업 중에도 화면 위에 작은 기호 보관함을 띄워 둘 수 있습니다. 브라우저 메뉴(⋮)의 <strong>[앱으로 설치]</strong>를 사용하면 바탕화면에서 단독 창으로 실행됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 3: 커스텀 확인/입력 다이얼로그 (alert / confirm 대체) -->
+    <!-- ===================================================================== -->
+    <div id="confirmDialog" class="hidden absolute inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-[330px] bg-white dark:bg-[#161B26] rounded-2xl shadow-2xl border border-slate-200 dark:border-[#262F42] p-4 text-xs">
+        <h3 id="confirmTitle" class="text-sm font-bold text-slate-900 dark:text-white mb-1.5">확인</h3>
+        <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3.5"></p>
+        <input id="confirmPromptInput" type="text"
+          class="hidden w-full h-9 px-3 mb-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200 dark:border-[#2C354A] text-slate-800 dark:text-slate-100 focus:border-accent-500 outline-none select-text" />
+        <div class="flex justify-end gap-2">
+          <button id="confirmCancelBtn" type="button"
+            class="h-8 px-3.5 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-[#232B3B] dark:hover:bg-[#2C364A] text-slate-600 dark:text-slate-300 transition">
+            취소
+          </button>
+          <button id="confirmOkBtn" type="button"
+            class="h-8 px-4 rounded-xl font-semibold bg-accent-600 hover:bg-accent-700 text-white transition">
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 1. Local Storage 저장 키 정의 (기존 키와 데이터 구조 100% 유지)
+      const STORAGE_KEYS = {
+        STATE_V2: 'symbol_pocket_persistent_state_v2',
+        SYMBOLS: 'symbol_pocket_symbols_v1',
+        CATEGORIES: 'symbol_pocket_categories_v1',
+        THEME: 'symbol_pocket_theme_v1',
+        INITIALIZED: 'symbol_pocket_initialized_v1',
+      };
+
+      /* __EMBEDDED_SEED_START__ */
+      const EMBEDDED_USER_SEED = null;
+      /* __EMBEDDED_SEED_END__ */
+
+      // 2. 기본 제공 카테고리 및 초기 기호 38종 데이터
+      const DEFAULT_CATEGORIES = [
+        '수학',
+        '그리스 문자',
+        '화학 및 환경공학',
+        '단위 및 측정',
+        '화살표 및 방향',
+        '기타',
+      ];
+
+      const DEFAULT_SYMBOLS = [
+        // 수학 (11)
+        { char: 'π', name: '파이', keywords: ['파이', 'pi', '원주율'], category: '수학', desc: '원주율 (약 3.14159)' },
+        { char: '∑', name: '시그마 합계', keywords: ['시그마', 'sigma', '합계', '총합'], category: '수학', desc: '수열의 합' },
+        { char: '√', name: '루트', keywords: ['루트', 'root', '제곱근'], category: '수학', desc: '제곱근 기호' },
+        { char: '∞', name: '무한대', keywords: ['무한대', '무한', 'infinity'], category: '수학', desc: '끝없이 커지는 상태' },
+        { char: '≈', name: '근사값', keywords: ['근사', '약', '비슷', 'approx'], category: '수학', desc: '거의 같음' },
+        { char: '≠', name: '같지 않음', keywords: ['불일치', '다르다', '아님', 'not equal'], category: '수학', desc: '등호 부정' },
+        { char: '≤', name: '작거나 같음', keywords: ['이하', '작거나같음', 'leq'], category: '수학', desc: '좌변이 우변보다 작거나 같음' },
+        { char: '≥', name: '크거나 같음', keywords: ['이상', '크거나같음', 'geq'], category: '수학', desc: '좌변이 우변보다 크거나 같음' },
+        { char: '±', name: '플러스마이너스', keywords: ['플마', '오차', '플러스마이너스', 'pm'], category: '수학', desc: '양 또는 음의 값' },
+        { char: '×', name: '곱하기', keywords: ['곱셈', '곱하기', 'multiply'], category: '수학', desc: '곱셈 연산자' },
+        { char: '÷', name: '나누기', keywords: ['나눗셈', '나누기', 'divide'], category: '수학', desc: '나눗셈 연산자' },
+
+        // 그리스 문자 (9)
+        { char: 'α', name: '알파', keywords: ['알파', 'alpha', '그리스'], category: '그리스 문자', desc: '그리스 첫 번째 문자' },
+        { char: 'β', name: '베타', keywords: ['베타', 'beta', '그리스'], category: '그리스 문자', desc: '그리스 두 번째 문자' },
+        { char: 'γ', name: '감마', keywords: ['감마', 'gamma', '그리스'], category: '그리스 문자', desc: '그리스 세 번째 문자' },
+        { char: 'δ', name: '델타', keywords: ['델타', 'delta', '변화량'], category: '그리스 문자', desc: '변화량 또는 미소량' },
+        { char: 'θ', name: '세타', keywords: ['세타', 'theta', '각도'], category: '그리스 문자', desc: '각도를 나타내는 기호' },
+        { char: 'λ', name: '람다', keywords: ['람다', 'lambda', '파장'], category: '그리스 문자', desc: '파장 또는 고유값' },
+        { char: 'μ', name: '뮤', keywords: ['뮤', 'mu', '마이크로', '평균'], category: '그리스 문자', desc: '마이크로 접두어 또는 모평균' },
+        { char: 'σ', name: '시그마 소문자', keywords: ['시그마', 'sigma', '표준편차'], category: '그리스 문자', desc: '표준편차 또는 응력' },
+        { char: 'Ω', name: '오메가', keywords: ['오메가', 'omega', '옴', '저항'], category: '그리스 문자', desc: '전기 저항 단위(옴)' },
+
+        // 화학 및 환경공학 (5)
+        { char: 'CO₂', name: '이산화탄소', keywords: ['이산화탄소', 'co2', '탄소', '온실가스'], category: '화학 및 환경공학', desc: '대표적인 온실가스' },
+        { char: 'CH₄', name: '메탄', keywords: ['메탄', 'ch4', '메테인', '온실가스'], category: '화학 및 환경공학', desc: '천연가스의 주성분' },
+        { char: 'N₂O', name: '아산화질소', keywords: ['아산화질소', 'n2o', '질소'], category: '화학 및 환경공학', desc: '온실가스 중 하나' },
+        { char: 'O₂', name: '산소', keywords: ['산소', 'o2', '용존산소'], category: '화학 및 환경공학', desc: '산소 분자' },
+        { char: 'H₂O', name: '물', keywords: ['물', 'h2o', '수분'], category: '화학 및 환경공학', desc: '물 분자 화학식' },
+
+        // 단위 및 측정 (7)
+        { char: '℃', name: '섭씨', keywords: ['섭씨', '온도', '도씨', 'celsius'], category: '단위 및 측정', desc: '섭씨 온도 단위' },
+        { char: '℉', name: '화씨', keywords: ['화씨', '온도', 'fahrenheit'], category: '단위 및 측정', desc: '화씨 온도 단위' },
+        { char: '㎍', name: '마이크로그램', keywords: ['마이크로그램', 'ug', '미세먼지', '농도'], category: '단위 및 측정', desc: '100만분의 1그램' },
+        { char: '㎎', name: '밀리그램', keywords: ['밀리그램', 'mg', '질량'], category: '단위 및 측정', desc: '1000분의 1그램' },
+        { char: '㎏', name: '킬로그램', keywords: ['킬로그램', 'kg', '무게'], category: '단위 및 측정', desc: '국제단위계 질량 기본 단위' },
+        { char: '㎥', name: '세제곱미터', keywords: ['세제곱미터', '입방미터', '부피', '유량', 'm3'], category: '단위 및 측정', desc: '부피 및 유량 단위' },
+        { char: '㎠', name: '제곱센티미터', keywords: ['제곱센티미터', '면적', 'cm2'], category: '단위 및 측정', desc: '넓이 단위' },
+
+        // 화살표 및 방향 (6)
+        { char: '→', name: '오른쪽 화살표', keywords: ['오른쪽', '화살표', '우측', 'right', '다음'], category: '화살표 및 방향', desc: '진행 방향 표시' },
+        { char: '←', name: '왼쪽 화살표', keywords: ['왼쪽', '화살표', '좌측', 'left', '이전'], category: '화살표 및 방향', desc: '반대 방향 표시' },
+        { char: '↑', name: '위쪽 화살표', keywords: ['위', '상승', '증가', '화살표', 'up'], category: '화살표 및 방향', desc: '상승 또는 위쪽' },
+        { char: '↓', name: '아래쪽 화살표', keywords: ['아래', '하락', '감소', '화살표', 'down'], category: '화살표 및 방향', desc: '하락 또는 아래쪽' },
+        { char: '↔', name: '양방향 화살표', keywords: ['양방향', '상호', '왕복', '화살표'], category: '화살표 및 방향', desc: '양쪽 방향' },
+        { char: '⇒', name: '이중 오른쪽 화살표', keywords: ['이중화살표', '결과', '따라서', '도출'], category: '화살표 및 방향', desc: '논리적 귀결 및 결과' },
+      ];
+
+      // 통일된 Lucide 스타일 SVG 아이콘 상수
+      const SVG_ICONS = {
+        moon: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        sun: '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+        starFilled: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        starOutline: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        clock: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        edit: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+        trash: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      };
+
+      // 3. 앱 상태 관리 객체
+      const state = {
+        symbols: [],
+        categories: [...DEFAULT_CATEGORIES],
+        activeFilter: '전체', // '전체', '즐겨찾기', '최근 복사', 또는 카테고리명
+        searchQuery: '',
+        sortBy: 'recent', // 'recent' | 'name' | 'copied'
+        selectedIndex: -1,
+        darkMode: false,
+        miniWin: null,
+      };
+
+      // 4. DOM 요소 참조 (기존 ID 모두 보존)
+      const els = {
+        searchInput: document.getElementById('searchInput'),
+        searchShortcutHint: document.getElementById('searchShortcutHint'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        categoryTabs: document.getElementById('categoryTabs'),
+        symbolCountText: document.getElementById('symbolCountText'),
+        filterBadge: document.getElementById('filterBadge'),
+        sortSelect: document.getElementById('sortSelect'),
+        symbolGrid: document.getElementById('symbolGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        emptyAddBtn: document.getElementById('emptyAddBtn'),
+        themeToggleBtn: document.getElementById('themeToggleBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        openAddModalBtn: document.getElementById('openAddModalBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        miniWindowBtn: document.getElementById('miniWindowBtn'),
+        quickTestInput: document.getElementById('quickTestInput'),
+        clearTestBtn: document.getElementById('clearTestBtn'),
+        toastBanner: document.getElementById('toastBanner'),
+        toastText: document.getElementById('toastText'),
+
+        // 기호 등록/수정 모달 및 미리보기
+        symbolModal: document.getElementById('symbolModal'),
+        symbolModalTitle: document.getElementById('symbolModalTitle'),
+        closeSymbolModalBtn: document.getElementById('closeSymbolModalBtn'),
+        cancelSymbolModalBtn: document.getElementById('cancelSymbolModalBtn'),
+        symbolForm: document.getElementById('symbolForm'),
+        editSymbolId: document.getElementById('editSymbolId'),
+        inputChar: document.getElementById('inputChar'),
+        inputName: document.getElementById('inputName'),
+        inputKeywords: document.getElementById('inputKeywords'),
+        inputCategory: document.getElementById('inputCategory'),
+        inputDesc: document.getElementById('inputDesc'),
+        previewCharDisplay: document.getElementById('previewCharDisplay'),
+        previewNameDisplay: document.getElementById('previewNameDisplay'),
+        previewCatDisplay: document.getElementById('previewCatDisplay'),
+
+        // 설정 모달
+        settingsModal: document.getElementById('settingsModal'),
+        closeSettingsModalBtn: document.getElementById('closeSettingsModalBtn'),
+        newCategoryInput: document.getElementById('newCategoryInput'),
+        addCategoryBtn: document.getElementById('addCategoryBtn'),
+        categoryManageList: document.getElementById('categoryManageList'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonInput: document.getElementById('importJsonInput'),
+
+        // 확인/입력 다이얼로그
+        confirmDialog: document.getElementById('confirmDialog'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmPromptInput: document.getElementById('confirmPromptInput'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+      };
+
+      // 5. 유틸리티 함수
+      function generateId(prefix = 'sym') {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      // 기호 길이에 따른 반응형 폰트 크기 클래스 계산
+      function getSymbolFontSizeClass(charText, isPreview = false) {
+        const charLen = [...String(charText || '')].length;
+        if (isPreview) {
+          if (charLen >= 8) return 'text-xs';
+          if (charLen >= 5) return 'text-sm';
+          if (charLen >= 3) return 'text-lg';
+          return 'text-2xl';
+        }
+        if (charLen >= 8) return 'text-xs leading-snug';
+        if (charLen >= 5) return 'text-sm leading-snug';
+        if (charLen >= 3) return 'text-xl leading-tight';
+        return 'text-[28px] leading-none';
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        els.toastText.textContent = message;
+        els.toastBanner.classList.remove('opacity-0', 'translate-y-2');
+        els.toastBanner.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toastBanner.classList.remove('opacity-100', 'translate-y-0');
+          els.toastBanner.classList.add('opacity-0', 'translate-y-2');
+        }, 1800);
+      }
+
+      function applyTheme() {
+        if (state.darkMode) {
+          document.documentElement.classList.add('dark');
+          els.themeIcon.innerHTML = SVG_ICONS.sun;
+        } else {
+          document.documentElement.classList.remove('dark');
+          els.themeIcon.innerHTML = SVG_ICONS.moon;
+        }
+        syncMiniWindow();
+      }
+
+      // PWA Manifest 동적 등록
+      function setupInlineManifest() {
+        try {
+          const manifestLink = document.getElementById('appManifestLink');
+          if (!manifestLink) return;
+          const manifestObj = {
+            name: 'Symbol Pocket — 나만의 커스텀 기호 보관함',
+            short_name: 'Symbol Pocket',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#131720',
+            theme_color: '#6D5DF6',
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          manifestLink.href = URL.createObjectURL(blob);
+        } catch (err) {
+          // 샌드박스 환경 무시
+        }
+      }
+
+      // 커스텀 확인/입력 모달 (alert / confirm / prompt 대체)
+      function openDialog({ title, message, showPrompt = false, defaultValue = '', okText = '확인', danger = false }) {
+        return new Promise((resolve) => {
+          els.confirmTitle.textContent = title;
+          els.confirmMessage.textContent = message;
+          els.confirmOkBtn.textContent = okText;
+          els.confirmOkBtn.className = danger
+            ? 'h-8 px-4 rounded-xl font-semibold bg-rose-600 hover:bg-rose-700 text-white transition'
+            : 'h-8 px-4 rounded-xl font-semibold bg-accent-600 hover:bg-accent-700 text-white transition';
+
+          if (showPrompt) {
+            els.confirmPromptInput.value = defaultValue;
+            els.confirmPromptInput.classList.remove('hidden');
+          } else {
+            els.confirmPromptInput.classList.add('hidden');
+          }
+
+          els.confirmDialog.classList.remove('hidden');
+          if (showPrompt) {
+            setTimeout(() => {
+              els.confirmPromptInput.focus();
+              els.confirmPromptInput.select();
+            }, 30);
+          }
+
+          const cleanup = (result) => {
+            els.confirmDialog.classList.add('hidden');
+            els.confirmOkBtn.removeEventListener('click', onOk);
+            els.confirmCancelBtn.removeEventListener('click', onCancel);
+            els.confirmPromptInput.removeEventListener('keydown', onKeyDown);
+            resolve(result);
+          };
+
+          const onOk = () => cleanup(showPrompt ? els.confirmPromptInput.value.trim() : true);
+          const onCancel = () => cleanup(showPrompt ? null : false);
+          const onKeyDown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              onOk();
+            }
+          };
+
+          els.confirmOkBtn.addEventListener('click', onOk);
+          els.confirmCancelBtn.addEventListener('click', onCancel);
+          if (showPrompt) {
+            els.confirmPromptInput.addEventListener('keydown', onKeyDown);
+          }
+        });
+      }
+
+      // 6. Local Storage 데이터 불러오기 및 저장 (기존 키/데이터 완벽 호환)
+      function loadFromStorage() {
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (savedTheme === 'dark') {
+            state.darkMode = true;
+          } else if (savedTheme === 'light') {
+            state.darkMode = false;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            state.darkMode = true;
+          }
+
+          const rawV2 = localStorage.getItem(STORAGE_KEYS.STATE_V2);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && Array.isArray(parsed.symbols)) {
+              state.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
+                ? parsed.categories
+                : [...DEFAULT_CATEGORIES];
+              state.symbols = parsed.symbols;
+              return;
+            }
+          }
+
+          const isInit = localStorage.getItem(STORAGE_KEYS.INITIALIZED) === 'true';
+          const rawSymbols = localStorage.getItem(STORAGE_KEYS.SYMBOLS);
+          const rawCategories = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
+
+          if (isInit && rawSymbols !== null) {
+            state.categories = rawCategories ? JSON.parse(rawCategories) : [...DEFAULT_CATEGORIES];
+            state.symbols = JSON.parse(rawSymbols);
+            saveToStorage();
+            return;
+          }
+
+          if (EMBEDDED_USER_SEED && Array.isArray(EMBEDDED_USER_SEED.symbols)) {
+            state.categories = Array.isArray(EMBEDDED_USER_SEED.categories) && EMBEDDED_USER_SEED.categories.length > 0
+              ? EMBEDDED_USER_SEED.categories
+              : [...DEFAULT_CATEGORIES];
+            state.symbols = EMBEDDED_USER_SEED.symbols;
+            saveToStorage();
+            return;
+          }
+
+          // 최초 실행 시 기본 기호 38종 세팅
+          const now = Date.now();
+          state.categories = [...DEFAULT_CATEGORIES];
+          state.symbols = DEFAULT_SYMBOLS.map((item, idx) => ({
+            id: `default_${idx + 1}`,
+            char: item.char,
+            name: item.name,
+            keywords: [...item.keywords],
+            category: item.category,
+            desc: item.desc,
+            favorite: false,
+            createdAt: now - idx * 1000,
+            lastCopiedAt: 0,
+          }));
+          saveToStorage();
+        } catch (err) {
+          console.error('데이터 불러오기 오류:', err);
+          state.categories = [...DEFAULT_CATEGORIES];
+          state.symbols = [];
+        }
+      }
+
+      function saveToStorage() {
+        try {
+          const snapshot = {
+            version: 2,
+            updatedAt: Date.now(),
+            categories: state.categories,
+            symbols: state.symbols,
+          };
+          localStorage.setItem(STORAGE_KEYS.STATE_V2, JSON.stringify(snapshot));
+          localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+          localStorage.setItem(STORAGE_KEYS.SYMBOLS, JSON.stringify(state.symbols));
+          localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+          localStorage.setItem(STORAGE_KEYS.THEME, state.darkMode ? 'dark' : 'light');
+          syncMiniWindow();
+        } catch (err) {
+          console.error('데이터 저장 중 오류:', err);
+          showToast('저장 공간 부족으로 일부 변경사항이 저장되지 않았습니다');
+        }
+      }
+
+      // 7. 클립보드 복사 (Clipboard API 우선 + execCommand 다중 폴백 + 시각적 피드백)
+      async function copySymbolToClipboard(symbolItem, cardEl = null) {
+        if (!symbolItem) return;
+        const text = symbolItem.char;
+        let success = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            success = true;
+          } catch (err) {
+            success = false;
+          }
+        }
+
+        if (!success) {
+          try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            success = document.execCommand('copy');
+            document.body.removeChild(textarea);
+          } catch (err) {
+            success = false;
+          }
+        }
+
+        if (success) {
+          symbolItem.lastCopiedAt = Date.now();
+          saveToStorage();
+
+          if (cardEl) {
+            cardEl.classList.remove('animate-copy', 'card-copied-state');
+            void cardEl.offsetWidth;
+            cardEl.classList.add('animate-copy', 'card-copied-state');
+            const badge = cardEl.querySelector('[data-copied-pill]');
+            if (badge) {
+              badge.classList.remove('opacity-0', 'scale-90');
+              badge.classList.add('opacity-100', 'scale-100');
+            }
+            setTimeout(() => {
+              cardEl.classList.remove('card-copied-state');
+              if (badge) {
+                badge.classList.remove('opacity-100', 'scale-100');
+                badge.classList.add('opacity-0', 'scale-90');
+              }
+            }, 700);
+          }
+
+          showToast(`복사 완료! (${text})`);
+          if (state.activeFilter === '최근 복사' || state.sortBy === 'copied') {
+            renderSymbols();
+          }
+        } else {
+          showToast('복사 권한이 제한되었습니다. 기호를 직접 선택해 주세요.');
+        }
+      }
+
+      // 8. 필터링 및 정렬된 기호 목록 계산
+      function getFilteredSymbols() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        let list = state.symbols.filter((item) => {
+          if (state.activeFilter === '즐겨찾기' && !item.favorite) return false;
+          if (state.activeFilter === '최근 복사' && (!item.lastCopiedAt || item.lastCopiedAt <= 0)) return false;
+          if (
+            state.activeFilter !== '전체' &&
+            state.activeFilter !== '즐겨찾기' &&
+            state.activeFilter !== '최근 복사' &&
+            item.category !== state.activeFilter
+          ) {
+            return false;
+          }
+
+          if (!q) return true;
+          const inChar = item.char.toLowerCase().includes(q);
+          const inName = item.name.toLowerCase().includes(q);
+          const inDesc = (item.desc || '').toLowerCase().includes(q);
+          const inKeywords = Array.isArray(item.keywords) && item.keywords.some((kw) => kw.toLowerCase().includes(q));
+          return inChar || inName || inKeywords || inDesc;
+        });
+
+        list = [...list];
+        if (state.activeFilter === '최근 복사' || state.sortBy === 'copied') {
+          list.sort((a, b) => (b.lastCopiedAt || 0) - (a.lastCopiedAt || 0) || b.createdAt - a.createdAt);
+        } else if (state.sortBy === 'name') {
+          list.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        } else {
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        return list;
+      }
+
+      // 9. 카테고리 필터 칩 및 기호 카드 렌더링
+      function renderCategoryTabs() {
+        const tabDefs = [
+          { label: '전체', value: '전체', icon: '' },
+          { label: '즐겨찾기', value: '즐겨찾기', icon: SVG_ICONS.starFilled },
+          { label: '최근 복사', value: '최근 복사', icon: SVG_ICONS.clock },
+          ...state.categories.map((cat) => ({ label: cat, value: cat, icon: '' })),
+        ];
+
+        els.categoryTabs.innerHTML = '';
+        tabDefs.forEach((tab) => {
+          const isActive = state.activeFilter === tab.value;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'h-7 px-3 rounded-full text-xs font-semibold bg-accent-600 text-white shadow-xs shadow-accent-600/20 whitespace-nowrap transition flex items-center gap-1.5 shrink-0'
+            : 'h-7 px-3 rounded-full text-xs font-medium bg-[#F4F5F8] hover:bg-slate-200/80 dark:bg-[#1A202C] dark:hover:bg-[#232B3B] text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-[#262F42] whitespace-nowrap transition flex items-center gap-1.5 shrink-0';
+
+          if (tab.icon) {
+            const iconWrap = document.createElement('span');
+            iconWrap.className = isActive ? 'text-white' : (tab.value === '즐겨찾기' ? 'text-amber-400' : 'text-slate-400');
+            iconWrap.innerHTML = tab.icon;
+            btn.appendChild(iconWrap);
+          }
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = tab.label;
+          btn.appendChild(labelSpan);
+
+          btn.addEventListener('click', () => {
+            state.activeFilter = tab.value;
+            state.selectedIndex = -1;
+            renderCategoryTabs();
+            renderSymbols();
+          });
+
+          els.categoryTabs.appendChild(btn);
+        });
+      }
+
+      function renderSymbols() {
+        const filtered = getFilteredSymbols();
+        els.symbolCountText.textContent = `표시 ${filtered.length}개 · 전체 ${state.symbols.length}개`;
+
+        if (state.activeFilter !== '전체') {
+          els.filterBadge.textContent = state.activeFilter;
+          els.filterBadge.classList.remove('hidden');
+        } else {
+          els.filterBadge.classList.add('hidden');
+        }
+
+        els.symbolGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          els.symbolGrid.classList.add('hidden');
+          els.emptyState.classList.remove('hidden');
+          els.emptyState.classList.add('flex');
+          if (state.activeFilter === '즐겨찾기' && !state.searchQuery) {
+            els.emptyTitle.textContent = '즐겨찾기한 기호가 없습니다';
+            els.emptyDesc.textContent = '기호 카드 좌측 상단의 별 아이콘을 눌러 자주 쓰는 기호를 등록해 보세요.';
+          } else if (state.activeFilter === '최근 복사' && !state.searchQuery) {
+            els.emptyTitle.textContent = '최근 복사한 기호가 없습니다';
+            els.emptyDesc.textContent = '원하는 기호 카드를 클릭하면 이곳에 자동으로 기록됩니다.';
+          } else {
+            els.emptyTitle.textContent = '일치하는 기호가 없습니다';
+            els.emptyDesc.textContent = '다른 검색어를 입력하거나 나만의 커스텀 기호를 새로 등록해 보세요.';
+          }
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+        els.emptyState.classList.remove('flex');
+        els.symbolGrid.classList.remove('hidden');
+
+        if (state.selectedIndex >= filtered.length) {
+          state.selectedIndex = filtered.length - 1;
+        }
+
+        filtered.forEach((item, index) => {
+          const isSelected = index === state.selectedIndex;
+          const card = document.createElement('div');
+          card.dataset.index = String(index);
+          card.title = item.desc ? `${item.name} — ${item.desc}` : `${item.name} (클릭하여 복사)`;
+          card.className = [
+            'group relative rounded-2xl border p-3 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-150 min-h-[96px]',
+            isSelected
+              ? 'bg-accent-50/90 dark:bg-accent-500/15 border-accent-500 ring-2 ring-accent-500/25'
+              : 'bg-[#F8F9FB] hover:bg-white dark:bg-[#1A202C] dark:hover:bg-[#202736] border-slate-200/85 dark:border-[#262F42] hover:border-accent-400 dark:hover:border-accent-400/70 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/5 dark:hover:shadow-black/30',
+          ].join(' ');
+
+          // 복사 완료 카드 내 시각 피드백 배지
+          const copiedPill = document.createElement('span');
+          copiedPill.dataset.copiedPill = 'true';
+          copiedPill.textContent = '복사됨';
+          copiedPill.className = 'pointer-events-none opacity-0 scale-90 transition-all duration-150 absolute bottom-1.5 px-2 py-0.5 rounded-full bg-accent-600 text-white text-[10px] font-semibold shadow-xs z-10';
+
+          // 즐겨찾기 버튼 (통일된 SVG 아이콘)
+          const favBtn = document.createElement('button');
+          favBtn.type = 'button';
+          favBtn.title = item.favorite ? '즐겨찾기 해제' : '즐겨찾기 추가';
+          favBtn.setAttribute('aria-label', favBtn.title);
+          favBtn.innerHTML = item.favorite ? SVG_ICONS.starFilled : SVG_ICONS.starOutline;
+          favBtn.className = item.favorite
+            ? 'absolute top-2 left-2 w-6 h-6 rounded-lg flex items-center justify-center text-amber-400 hover:scale-110 transition'
+            : 'absolute top-2 left-2 w-6 h-6 rounded-lg flex items-center justify-center text-slate-300 dark:text-slate-600 opacity-0 group-hover:opacity-100 hover:text-amber-400 transition';
+          favBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            item.favorite = !item.favorite;
+            saveToStorage();
+            renderSymbols();
+          });
+
+          // 수정/삭제 액션 버튼 그룹 (통일된 SVG 아이콘)
+          const actionBox = document.createElement('div');
+          actionBox.className = 'absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.title = '기호 수정';
+          editBtn.setAttribute('aria-label', '기호 수정');
+          editBtn.innerHTML = SVG_ICONS.edit;
+          editBtn.className = 'w-6 h-6 rounded-lg bg-white/95 dark:bg-[#273043] text-slate-500 hover:text-accent-600 dark:text-slate-300 dark:hover:text-accent-400 border border-slate-200/70 dark:border-[#343F57] flex items-center justify-center shadow-2xs transition';
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSymbolModal(item);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = '기호 삭제';
+          delBtn.setAttribute('aria-label', '기호 삭제');
+          delBtn.innerHTML = SVG_ICONS.trash;
+          delBtn.className = 'w-6 h-6 rounded-lg bg-white/95 dark:bg-[#273043] text-slate-500 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 border border-slate-200/70 dark:border-[#343F57] flex items-center justify-center shadow-2xs transition';
+          delBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const ok = await openDialog({
+              title: '기호 삭제',
+              message: `'${item.name} (${item.char})' 기호를 삭제할까요?`,
+              okText: '삭제',
+              danger: true,
+            });
+            if (ok) {
+              state.symbols = state.symbols.filter((s) => s.id !== item.id);
+              saveToStorage();
+              renderSymbols();
+              showToast('기호가 삭제되었습니다');
+            }
+          });
+
+          actionBox.appendChild(editBtn);
+          actionBox.appendChild(delBtn);
+
+          // 실제 기호 표시 (확대된 가독성 + 길이에 따른 자동 크기 조절 유지)
+          const charEl = document.createElement('div');
+          const sizeClass = getSymbolFontSizeClass(item.char, false);
+          charEl.className = `${sizeClass} font-bold text-slate-900 dark:text-slate-50 mt-2.5 mb-2 max-w-full truncate px-1 transition-transform group-hover:scale-105`;
+          charEl.textContent = item.char;
+
+          // 기호 이름 표시
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-xs font-medium text-slate-600 dark:text-slate-300 max-w-full truncate px-1';
+          nameEl.textContent = item.name;
+
+          card.appendChild(favBtn);
+          card.appendChild(actionBox);
+          card.appendChild(charEl);
+          card.appendChild(nameEl);
+          card.appendChild(copiedPill);
+
+          card.addEventListener('click', () => {
+            state.selectedIndex = index;
+            copySymbolToClipboard(item, card);
+          });
+
+          els.symbolGrid.appendChild(card);
+        });
+      }
+
+      // 10. 기호 등록 / 수정 모달 및 실시간 미리보기 제어
+      function updateSymbolModalPreview() {
+        const rawChar = els.inputChar.value.trim() || 'π';
+        const rawName = els.inputName.value.trim() || '기호 이름이 표시됩니다';
+        const rawCat = els.inputCategory.value || state.categories[0] || '';
+
+        els.previewCharDisplay.textContent = rawChar;
+        els.previewCharDisplay.className = `${getSymbolFontSizeClass(rawChar, true)} font-bold text-slate-900 dark:text-white truncate`;
+        els.previewNameDisplay.textContent = rawName;
+        els.previewCatDisplay.textContent = rawCat;
+      }
+
+      function populateCategorySelect(selectedCat = '') {
+        els.inputCategory.innerHTML = '';
+        state.categories.forEach((cat) => {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = cat;
+          if (cat === selectedCat) opt.selected = true;
+          els.inputCategory.appendChild(opt);
+        });
+      }
+
+      function openSymbolModal(item = null) {
+        if (item) {
+          els.symbolModalTitle.textContent = '기호 수정';
+          els.editSymbolId.value = item.id;
+          els.inputChar.value = item.char;
+          els.inputName.value = item.name;
+          els.inputKeywords.value = (item.keywords || []).join(', ');
+          populateCategorySelect(item.category);
+          els.inputDesc.value = item.desc || '';
+        } else {
+          els.symbolModalTitle.textContent = '새 기호 등록';
+          els.editSymbolId.value = '';
+          els.inputChar.value = '';
+          els.inputName.value = '';
+          els.inputKeywords.value = '';
+          const defaultCat = state.categories.includes(state.activeFilter) ? state.activeFilter : state.categories[0];
+          populateCategorySelect(defaultCat);
+          els.inputDesc.value = '';
+        }
+        updateSymbolModalPreview();
+        els.symbolModal.classList.remove('hidden');
+        setTimeout(() => els.inputChar.focus(), 30);
+      }
+
+      function closeSymbolModal() {
+        els.symbolModal.classList.add('hidden');
+      }
+
+      // 11. 설정 모달 및 사용자 정의 카테고리 관리
+      function renderCategoryManageList() {
+        els.categoryManageList.innerHTML = '';
+        state.categories.forEach((cat) => {
+          const count = state.symbols.filter((s) => s.category === cat).length;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8F9FB] dark:bg-[#1E2534] border border-slate-200/70 dark:border-[#2A3346]';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-1.5 min-w-0';
+          left.innerHTML = `<span class="font-medium text-slate-700 dark:text-slate-200 truncate">${cat}</span>
+            <span class="text-[11px] text-slate-400">(${count})</span>`;
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-1.5 shrink-0';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.textContent = '수정';
+          renameBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-[#273043] text-slate-600 dark:text-slate-200 hover:text-accent-600 border border-slate-200 dark:border-[#343F57] transition';
+          renameBtn.addEventListener('click', async () => {
+            const newName = await openDialog({
+              title: '카테고리 이름 수정',
+              message: `'${cat}' 카테고리의 새 이름을 입력하세요.`,
+              showPrompt: true,
+              defaultValue: cat,
+              okText: '변경',
+            });
+            if (!newName || newName === cat) return;
+            if (state.categories.includes(newName)) {
+              showToast('이미 존재하는 카테고리 이름입니다');
+              return;
+            }
+            state.categories = state.categories.map((c) => (c === cat ? newName : c));
+            state.symbols.forEach((s) => {
+              if (s.category === cat) s.category = newName;
+            });
+            if (state.activeFilter === cat) state.activeFilter = newName;
+            saveToStorage();
+            renderCategoryManageList();
+            renderCategoryTabs();
+            renderSymbols();
+            showToast('카테고리 이름이 변경되었습니다');
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.textContent = '삭제';
+          removeBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-[#273043] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-slate-200 dark:border-[#343F57] transition';
+          removeBtn.addEventListener('click', async () => {
+            if (state.categories.length <= 1) {
+              showToast('최소 1개의 카테고리는 유지되어야 합니다');
+              return;
+            }
+            const fallbackCat = state.categories.find((c) => c !== cat && c === '기타') || state.categories.find((c) => c !== cat);
+            const ok = await openDialog({
+              title: '카테고리 삭제',
+              message: `'${cat}' 카테고리를 삭제할까요? 소속된 ${count}개의 기호는 '${fallbackCat}' 카테고리로 이동됩니다.`,
+              okText: '삭제',
+              danger: true,
+            });
+            if (!ok) return;
+            state.categories = state.categories.filter((c) => c !== cat);
+            state.symbols.forEach((s) => {
+              if (s.category === cat) s.category = fallbackCat;
+            });
+            if (state.activeFilter === cat) state.activeFilter = '전체';
+            saveToStorage();
+            renderCategoryManageList();
+            renderCategoryTabs();
+            renderSymbols();
+            showToast('카테고리가 삭제되었습니다');
+          });
+
+          right.appendChild(renameBtn);
+          right.appendChild(removeBtn);
+          li.appendChild(left);
+          li.appendChild(right);
+          els.categoryManageList.appendChild(li);
+        });
+      }
+
+      function openSettingsModal() {
+        renderCategoryManageList();
+        els.settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.add('hidden');
+      }
+
+      // 12. JSON 내보내기 / 가져오기
+      function exportToJson() {
+        try {
+          const payload = {
+            app: 'Symbol Pocket',
+            exportedAt: new Date().toISOString(),
+            categories: state.categories,
+            symbols: state.symbols,
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `symbol-pocket-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSON 백업 파일이 다운로드되었습니다');
+        } catch (err) {
+          showToast('JSON 내보내기 중 오류가 발생했습니다');
+        }
+      }
+
+      function importFromJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || !Array.isArray(parsed.symbols)) {
+              showToast('올바른 Symbol Pocket 백업 파일이 아닙니다');
+              return;
+            }
+            const ok = await openDialog({
+              title: '백업 데이터 복원',
+              message: `총 ${parsed.symbols.length}개의 기호 데이터를 불러와 현재 보관함을 덮어쓸까요?`,
+              okText: '복원하기',
+            });
+            if (!ok) return;
+
+            state.categories = Array.isArray(parsed.categories) && parsed.categories.length > 0
+              ? parsed.categories
+              : [...DEFAULT_CATEGORIES];
+            state.symbols = parsed.symbols.map((s) => ({
+              id: s.id || generateId('imp'),
+              char: String(s.char || ''),
+              name: String(s.name || '이름 없음'),
+              keywords: Array.isArray(s.keywords) ? s.keywords : [],
+              category: state.categories.includes(s.category) ? s.category : state.categories[0],
+              desc: String(s.desc || ''),
+              favorite: Boolean(s.favorite),
+              createdAt: Number(s.createdAt) || Date.now(),
+              lastCopiedAt: Number(s.lastCopiedAt) || 0,
+            }));
+            state.activeFilter = '전체';
+            saveToStorage();
+            renderCategoryManageList();
+            renderCategoryTabs();
+            renderSymbols();
+            showToast('데이터가 성공적으로 복원되었습니다');
+          } catch (err) {
+            showToast('JSON 파일을 읽는 중 오류가 발생했습니다');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      // 13. 바탕화면 플로팅 미니 창 (리뉴얼된 Minimal Desktop Utility 디자인 반영)
+      function openMiniWindow() {
+        try {
+          if (state.miniWin && !state.miniWin.closed) {
+            state.miniWin.focus();
+            syncMiniWindow();
+            return;
+          }
+
+          const width = 370;
+          const height = 540;
+          const left = Math.max(20, window.screen.availWidth - width - 30);
+          const top = 60;
+          const win = window.open(
+            '',
+            'SymbolPocketMiniWindow',
+            `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=no`
+          );
+
+          if (!win) {
+            openDialog({
+              title: '팝업 차단 안내',
+              message: '브라우저에서 미니 창 팝업이 차단되었습니다. 주소창 우측의 팝업 차단 아이콘을 허용하거나, 브라우저 메뉴(⋮)에서 [앱으로 설치]를 이용해 주세요.',
+              okText: '확인',
+            });
+            return;
+          }
+
+          state.miniWin = win;
+          win.document.open();
+          win.document.write(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Symbol Pocket 미니창</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+    body { background: #ffffff; color: #0f172a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; user-select: none; }
+    body.dark { background: #131720; color: #f1f5f9; }
+    header { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+    body.dark header { border-color: #1f2533; }
+    .title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
+    .badge { background: linear-gradient(135deg, #6D5DF6, #8B5CF6); color: #fff; border-radius: 8px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+    .search-box { padding: 10px 14px 8px; }
+    input { width: 100%; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8f9fb; color: inherit; font-size: 12px; outline: none; transition: 0.15s; }
+    body.dark input { background: #1a202c; border-color: #262e40; }
+    input:focus { border-color: #6D5DF6; background: #ffffff; }
+    body.dark input:focus { border-color: #8B7CFF; background: #1e2534; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 14px 10px; border-bottom: 1px solid #f1f5f9; }
+    body.dark .tabs { border-color: #1f2533; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 500; cursor: pointer; background: #f8f9fb; color: #475569; white-space: nowrap; transition: 0.15s; }
+    body.dark .tab { background: #1a202c; border-color: #262f42; color: #cbd5e1; }
+    .tab.active { background: #6D5DF6; border-color: #6D5DF6; color: #fff; font-weight: 600; }
+    .grid { flex: 1; overflow-y: auto; padding: 12px 14px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+    .card { border: 1px solid #e2e8f0; background: #f8f9fb; border-radius: 14px; padding: 11px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
+    body.dark .card { background: #1a202c; border-color: #262f42; }
+    .card:hover { border-color: #6D5DF6; background: #ffffff; transform: translateY(-1px); }
+    body.dark .card:hover { border-color: #8B7CFF; background: #202736; }
+    .char { font-size: 24px; font-weight: 700; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .name { font-size: 11px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.dark .name { color: #94a3b8; }
+    .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 600; opacity: 0; transition: 0.2s; pointer-events: none; }
+    body.dark .toast { background: #6D5DF6; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title"><span class="badge">π</span><span>Symbol Pocket</span></div>
+    <span id="countInfo" style="font-size:11px;color:#64748b;"></span>
+  </header>
+  <div class="search-box">
+    <input id="miniSearch" type="text" placeholder="기호 이름, 키워드 검색..." autocomplete="off" />
+  </div>
+  <div id="miniTabs" class="tabs"></div>
+  <div id="miniGrid" class="grid"></div>
+  <div id="miniToast" class="toast">복사 완료!</div>
+</body>
+</html>`);
+          win.document.close();
+
+          win.__miniFilter = '전체';
+          const searchEl = win.document.getElementById('miniSearch');
+          searchEl.addEventListener('input', () => syncMiniWindow());
+          searchEl.focus();
+          syncMiniWindow();
+        } catch (err) {
+          showToast('미니 창을 여는 중 오류가 발생했습니다');
+        }
+      }
+
+      function syncMiniWindow() {
+        const win = state.miniWin;
+        if (!win || win.closed) return;
+        try {
+          const doc = win.document;
+          if (!doc || !doc.body) return;
+          doc.body.className = state.darkMode ? 'dark' : '';
+
+          const tabsEl = doc.getElementById('miniTabs');
+          const gridEl = doc.getElementById('miniGrid');
+          const searchEl = doc.getElementById('miniSearch');
+          const countEl = doc.getElementById('countInfo');
+          const toastEl = doc.getElementById('miniToast');
+          if (!tabsEl || !gridEl) return;
+
+          const currentFilter = win.__miniFilter || '전체';
+          const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+          const tabs = ['전체', '즐겨찾기', ...state.categories];
+          tabsEl.innerHTML = '';
+          tabs.forEach((t) => {
+            const btn = doc.createElement('button');
+            btn.className = 'tab' + (currentFilter === t ? ' active' : '');
+            btn.textContent = t === '즐겨찾기' ? '★ 즐겨찾기' : t;
+            btn.onclick = () => {
+              win.__miniFilter = t;
+              syncMiniWindow();
+            };
+            tabsEl.appendChild(btn);
+          });
+
+          const list = state.symbols.filter((item) => {
+            if (currentFilter === '즐겨찾기' && !item.favorite) return false;
+            if (currentFilter !== '전체' && currentFilter !== '즐겨찾기' && item.category !== currentFilter) return false;
+            if (!q) return true;
+            return (
+              item.char.toLowerCase().includes(q) ||
+              item.name.toLowerCase().includes(q) ||
+              (item.keywords || []).some((k) => k.toLowerCase().includes(q))
+            );
+          });
+
+          if (countEl) countEl.textContent = `${list.length}개`;
+          gridEl.innerHTML = '';
+          list.forEach((item) => {
+            const card = doc.createElement('div');
+            card.className = 'card';
+            const len = [...item.char].length;
+            const fontSize = len >= 8 ? '12px' : len >= 5 ? '14px' : len >= 3 ? '18px' : '24px';
+            card.innerHTML = `<div class="char" style="font-size:${fontSize}">${item.char}</div><div class="name">${item.name}</div>`;
+            card.onclick = async () => {
+              try {
+                if (win.navigator && win.navigator.clipboard && win.isSecureContext) {
+                  await win.navigator.clipboard.writeText(item.char);
+                } else {
+                  const ta = doc.createElement('textarea');
+                  ta.value = item.char;
+                  doc.body.appendChild(ta);
+                  ta.select();
+                  doc.execCommand('copy');
+                  doc.body.removeChild(ta);
+                }
+              } catch (e) {
+                await copySymbolToClipboard(item);
+              }
+              item.lastCopiedAt = Date.now();
+              saveToStorage();
+              if (toastEl) {
+                toastEl.textContent = `복사 완료! (${item.char})`;
+                toastEl.classList.add('show');
+                setTimeout(() => toastEl.classList.remove('show'), 1400);
+              }
+            };
+            gridEl.appendChild(card);
+          });
+        } catch (err) {
+          // 창이 닫히는 중일 때 무시
+        }
+      }
+
+      // 14. 이벤트 바인딩 및 단축키 처리
+      function bindEvents() {
+        // 실시간 검색 및 단축키 배지 토글
+        els.searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          state.selectedIndex = state.searchQuery.trim() ? 0 : -1;
+          const hasQuery = Boolean(state.searchQuery);
+          els.clearSearchBtn.classList.toggle('hidden', !hasQuery);
+          if (els.searchShortcutHint) {
+            els.searchShortcutHint.classList.toggle('hidden', hasQuery);
+          }
+          renderSymbols();
+        });
+
+        els.clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          state.selectedIndex = -1;
+          els.searchInput.value = '';
+          els.clearSearchBtn.classList.add('hidden');
+          if (els.searchShortcutHint) {
+            els.searchShortcutHint.classList.remove('hidden');
+          }
+          renderSymbols();
+          els.searchInput.focus();
+        });
+
+        // 정렬 변경
+        els.sortSelect.addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderSymbols();
+        });
+
+        // 다크 모드 전환
+        els.themeToggleBtn.addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          applyTheme();
+          saveToStorage();
+        });
+
+        // 미니창 열기
+        els.miniWindowBtn.addEventListener('click', openMiniWindow);
+
+        // 기호 등록 모달 열기/닫기 및 실시간 미리보기 연결
+        els.openAddModalBtn.addEventListener('click', () => openSymbolModal(null));
+        els.emptyAddBtn.addEventListener('click', () => openSymbolModal(null));
+        els.closeSymbolModalBtn.addEventListener('click', closeSymbolModal);
+        els.cancelSymbolModalBtn.addEventListener('click', closeSymbolModal);
+
+        els.inputChar.addEventListener('input', updateSymbolModalPreview);
+        els.inputName.addEventListener('input', updateSymbolModalPreview);
+        els.inputCategory.addEventListener('change', updateSymbolModalPreview);
+
+        // 기호 등록/수정 폼 제출
+        els.symbolForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const char = els.inputChar.value.trim();
+          const name = els.inputName.value.trim();
+          if (!char || !name) {
+            showToast('기호와 이름을 모두 입력해 주세요');
+            return;
+          }
+
+          const keywords = els.inputKeywords.value
+            .split(',')
+            .map((k) => k.trim())
+            .filter(Boolean);
+          const category = els.inputCategory.value || state.categories[0];
+          const desc = els.inputDesc.value.trim();
+          const editId = els.editSymbolId.value;
+
+          if (editId) {
+            const target = state.symbols.find((s) => s.id === editId);
+            if (target) {
+              target.char = char;
+              target.name = name;
+              target.keywords = keywords;
+              target.category = category;
+              target.desc = desc;
+              showToast('기호가 수정되었습니다');
+            }
+          } else {
+            state.symbols.unshift({
+              id: generateId('sym'),
+              char,
+              name,
+              keywords,
+              category,
+              desc,
+              favorite: false,
+              createdAt: Date.now(),
+              lastCopiedAt: 0,
+            });
+            showToast('새 기호가 등록되었습니다');
+          }
+
+          saveToStorage();
+          closeSymbolModal();
+          renderSymbols();
+        });
+
+        // 설정 모달 열기/닫기
+        els.openSettingsBtn.addEventListener('click', openSettingsModal);
+        els.closeSettingsModalBtn.addEventListener('click', closeSettingsModal);
+
+        // 새 카테고리 추가
+        const handleAddCategory = () => {
+          const name = els.newCategoryInput.value.trim();
+          if (!name) return;
+          if (state.categories.includes(name)) {
+            showToast('이미 등록된 카테고리입니다');
+            return;
+          }
+          state.categories.push(name);
+          els.newCategoryInput.value = '';
+          saveToStorage();
+          renderCategoryManageList();
+          renderCategoryTabs();
+          showToast(`'${name}' 카테고리가 추가되었습니다`);
+        };
+        els.addCategoryBtn.addEventListener('click', handleAddCategory);
+        els.newCategoryInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAddCategory();
+          }
+        });
+
+        // JSON 백업/복원
+        els.exportJsonBtn.addEventListener('click', exportToJson);
+        els.importJsonInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            importFromJson(file);
+            e.target.value = '';
+          }
+        });
+
+        // 테스트 입력창 비우기 (설정 모달 내부)
+        if (els.clearTestBtn && els.quickTestInput) {
+          els.clearTestBtn.addEventListener('click', () => {
+            els.quickTestInput.value = '';
+            els.quickTestInput.focus();
+          });
+        }
+
+        // 키보드 단축키 (Ctrl+K, ESC, 방향키, Enter)
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            closeSymbolModal();
+            closeSettingsModal();
+            els.searchInput.focus();
+            els.searchInput.select();
+            return;
+          }
+
+          if (e.key === 'Escape') {
+            if (!els.confirmDialog.classList.contains('hidden')) {
+              els.confirmCancelBtn.click();
+              return;
+            }
+            if (!els.symbolModal.classList.contains('hidden')) {
+              closeSymbolModal();
+              return;
+            }
+            if (!els.settingsModal.classList.contains('hidden')) {
+              closeSettingsModal();
+              return;
+            }
+            if (state.searchQuery) {
+              els.clearSearchBtn.click();
+            }
+            return;
+          }
+
+          const isModalOpen =
+            !els.symbolModal.classList.contains('hidden') ||
+            !els.settingsModal.classList.contains('hidden') ||
+            !els.confirmDialog.classList.contains('hidden');
+          if (isModalOpen) return;
+
+          const activeTag = document.activeElement ? document.activeElement.id : '';
+          if (activeTag === 'quickTestInput') return;
+
+          const filtered = getFilteredSymbols();
+          if (filtered.length === 0) return;
+
+          if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault();
+            const cols = 3;
+            if (state.selectedIndex < 0) {
+              state.selectedIndex = 0;
+            } else if (e.key === 'ArrowRight') {
+              state.selectedIndex = (state.selectedIndex + 1) % filtered.length;
+            } else if (e.key === 'ArrowLeft') {
+              state.selectedIndex = (state.selectedIndex - 1 + filtered.length) % filtered.length;
+            } else if (e.key === 'ArrowDown') {
+              state.selectedIndex = Math.min(filtered.length - 1, state.selectedIndex + cols);
+            } else if (e.key === 'ArrowUp') {
+              state.selectedIndex = Math.max(0, state.selectedIndex - cols);
+            }
+            renderSymbols();
+            const activeCard = els.symbolGrid.querySelector(`[data-index="${state.selectedIndex}"]`);
+            if (activeCard) {
+              activeCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+          } else if (e.key === 'Enter' && document.activeElement === els.searchInput) {
+            e.preventDefault();
+            const targetIdx = state.selectedIndex >= 0 ? state.selectedIndex : 0;
+            const targetItem = filtered[targetIdx];
+            const targetCard = els.symbolGrid.querySelector(`[data-index="${targetIdx}"]`);
+            if (targetItem) {
+              copySymbolToClipboard(targetItem, targetCard);
+            }
+          }
+        });
+      }
+
+      // 15. 앱 초기화 및 다중 탭 동기화
+      function initApp() {
+        setupInlineManifest();
+        loadFromStorage();
+        applyTheme();
+        renderCategoryTabs();
+        renderSymbols();
+        bindEvents();
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEYS.STATE_V2 || e.key === STORAGE_KEYS.SYMBOLS || e.key === STORAGE_KEYS.THEME) {
+            loadFromStorage();
+            applyTheme();
+            renderCategoryTabs();
+            renderSymbols();
+          }
+        });
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
